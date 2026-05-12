@@ -139,10 +139,10 @@ function ResultsStep({
      */
     <div className="h-screen flex flex-col font-sans overflow-hidden">
 
-      {/* ── Sticky header ── */}
+      {/* ── Sticky header (nav + tabs + persistent stats) ── */}
       <header className="shrink-0 bg-white border-b border-[#EEEEEE] z-20">
+        {/* Row 1: navigation + tab switcher */}
         <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
-          {/* Left: back + wordmark */}
           <div className="flex items-center gap-4">
             <button
               onClick={onBack}
@@ -157,7 +157,6 @@ function ResultsStep({
             <WordMark />
           </div>
 
-          {/* Right: segmented tab control */}
           <div className="bg-[#F3F4F6] rounded-full p-1 flex items-center gap-0.5">
             <TabButton
               active={tab === 'map'}
@@ -173,6 +172,63 @@ function ResultsStep({
             />
           </div>
         </div>
+
+        {/* Row 2: trip stats — always visible regardless of active tab */}
+        <div className="border-t border-[#F3F4F6]">
+          <div className="max-w-5xl mx-auto px-6 py-2 flex items-center gap-5">
+            {[
+              {
+                icon: (
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                ),
+                label: `${tripData.days.length} day${tripData.days.length !== 1 ? 's' : ''}`,
+              },
+              {
+                icon: (
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                ),
+                label: `${tripData.stops.length} stop${tripData.stops.length !== 1 ? 's' : ''}`,
+              },
+              {
+                icon: (
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                ),
+                label: `${fmtHoursShort(totalOnDuty)} on duty`,
+              },
+              {
+                icon: (
+                  <svg className="w-3.5 h-3.5" fill="none" stroke={STATUS.driving.color} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                ),
+                label: `${fmtHoursShort(grandTotals.driving)} driving`,
+                color: STATUS.driving.color,
+              },
+            ].map(({ icon, label, color }) => (
+              <div key={label} className="flex items-center gap-1.5">
+                <span style={{ color: color ?? '#9CA3AF' }}>{icon}</span>
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: color ?? '#6B7280' }}
+                >
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </header>
 
       {/* ── Tab content — fills remaining viewport exactly ── */}
@@ -181,23 +237,7 @@ function ResultsStep({
         {/* MAP TAB
             The map gets the entire remaining area. No page scroll exists here,
             so map pan/zoom never conflicts with anything. */}
-        <div className={`h-full relative ${tab === 'map' ? 'block' : 'hidden'}`}>
-          {/* Floating trip-stat pills — top-left corner of map */}
-          <div className="absolute top-4 left-4 z-10 flex flex-wrap gap-2 pointer-events-none">
-            {[
-              `${tripData.days.length} day${tripData.days.length !== 1 ? 's' : ''}`,
-              `${tripData.stops.length} stops`,
-              `${fmtHoursShort(totalOnDuty)} on duty`,
-            ].map(label => (
-              <span
-                key={label}
-                className="bg-white/90 backdrop-blur-sm text-[#222222]
-                           text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm border border-[#EEEEEE]"
-              >
-                {label}
-              </span>
-            ))}
-          </div>
+        <div className={`h-full ${tab === 'map' ? 'block' : 'hidden'}`}>
           <MapView route={tripData.route} />
         </div>
 
