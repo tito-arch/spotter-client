@@ -22,15 +22,14 @@ function dotMarker(color: string, size = 14) {
   })
 }
 
-// Fit the map to the route polyline with a sensible max zoom
+// Fit the map to the route polyline — no maxZoom cap so Leaflet picks the
+// right level automatically whether the route is inter-city or cross-country.
 function FitBounds({ polyline }: { polyline: [number, number][] }) {
   const map = useMap()
   useEffect(() => {
     if (polyline.length < 2) return
-    // Build bounds only from the polyline so stray origin/dest coords don't
-    // blow out the zoom level unexpectedly.
     const bounds = L.latLngBounds(polyline)
-    map.fitBounds(bounds, { padding: [56, 56], maxZoom: 12, animate: false })
+    map.fitBounds(bounds, { padding: [48, 48] })
   }, [map, polyline])
   return null
 }
